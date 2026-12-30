@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ענבר AI: סדנאות AI לארגונים</title>
+  <meta name="description" content="סדנאות AI מעשיות לצוותים בארגונים. לומדים על המשימות האמיתיות של הצוות ויוצאים עם כלים לעבודה היומיומית.">
+  <meta name="theme-color" content="#ffb31a">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
+  <style>
+    :root {
+      --amber: #ffb31a;
+      --ink: #14302b;
+      --muted: #48605b;
+      --line: #cfdad7;
+      --field-line: #6f8580;
+      --tint: #eef3f1;
+      --white: #fff;
+      --radius: 14px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+
+    body {
+      margin: 0;
+      font-family: Rubik, "Segoe UI", Arial, sans-serif;
+      font-size: 1.0625rem;
+      line-height: 1.65;
+      color: var(--ink);
+      background: var(--white);
+    }
+
+    h1, h2, h3, p { margin: 0; }
+    h1, h2, h3 { line-height: 1.2; text-wrap: balance; }
+    h2 { font-size: clamp(1.6rem, 1.3rem + 1.4vw, 2.25rem); }
+
+    section { padding-block: clamp(3rem, 7vw, 5.5rem); }
+
+    .wrap { width: min(100% - 2.5rem, 68rem); margin-inline: auto; }
+    .lead { margin-top: .75rem; max-width: 36rem; color: var(--muted); }
+
+    /* 1. כותרת והצעת ערך */
+    .hero { background: var(--amber); padding-block: clamp(3.5rem, 11vw, 8rem); }
+    .hero h1 { font-size: clamp(2.5rem, 1.5rem + 5vw, 5rem); line-height: 1.08; }
+    .hero h1 span { display: block; font-size: .56em; font-weight: 500; margin-top: .3em; }
+    .hero p { margin-top: 1.5rem; max-width: 34rem; font-size: 1.2rem; }
+
+    .button {
+      display: inline-block;
+      margin-top: 2rem;
+      padding: .9rem 1.9rem;
+      border-radius: var(--radius);
+      background: var(--ink);
+      color: var(--white);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .button:hover { background: #20483f; }
+    :focus-visible { outline: 3px solid var(--ink); outline-offset: 3px; }
+
+    /* 2. סדנאות */
+    .cards {
+      display: grid;
+      gap: 1.25rem;
+      margin: 2.25rem 0 0;
+      padding: 0;
+      list-style: none;
+    }
+    .card {
+      display: flex;
+      flex-direction: column;
+      gap: .75rem;
+      padding: 1.75rem;
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+    }
+    .card h3 { font-size: 1.35rem; }
+    .card p { color: var(--muted); }
+    .card .price {
+      margin-top: auto;
+      padding-top: 1rem;
+      font-size: 1rem;
+    }
+    .price bdi { font-size: 2rem; font-weight: 700; color: var(--ink); }
+
+    /* 3. טופס הזמנה */
+    .booking { background: var(--tint); }
+    .split { display: grid; gap: 2rem; }
+    fieldset { display: grid; gap: 1.1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
+    .field { display: grid; gap: .35rem; }
+    .field label { font-weight: 500; }
+    input, select {
+      width: 100%;
+      min-height: 3rem;
+      padding: .6rem .9rem;
+      border: 1px solid var(--field-line);
+      border-radius: 10px;
+      background: var(--white);
+      color: var(--ink);
+      font: inherit;
+      opacity: 1;
+    }
+    form button {
+      min-height: 3.1rem;
+      border: 0;
+      border-radius: 10px;
+      background: var(--ink);
+      color: var(--white);
+      font: inherit;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    fieldset:disabled :is(input, select, button) { cursor: not-allowed; }
+    fieldset:disabled button { background: var(--line); color: var(--muted); }
+
+    /* 4. נתונים חיים */
+    .live-slot {
+      display: grid;
+      place-items: center;
+      min-height: 13rem;
+      margin-top: 2.25rem;
+      padding: 1.5rem;
+      border: 2px dashed var(--line);
+      border-radius: var(--radius);
+      color: var(--muted);
+      text-align: center;
+    }
+
+    @media (min-width: 52rem) {
+      .cards { grid-template-columns: repeat(3, 1fr); }
+      .split { grid-template-columns: 1fr 1.1fr; gap: 4rem; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+
+    <!-- 1. כותרת והצעת ערך -->
+    <section class="hero">
+      <div class="wrap">
+        <h1>ענבר AI <span>סדנאות AI לארגונים</span></h1>
+        <p>הצוות שלכם לומד לעבוד עם AI על המשימות האמיתיות שלו, ויוצא עם כלים שאפשר להפעיל כבר למחרת.</p>
+        <a class="button" href="#booking">להזמנת סדנה</a>
+      </div>
+    </section>
+
+    <!-- 2. סדנאות לצוותים -->
+    <section id="workshops" aria-labelledby="workshops-title">
+      <div class="wrap">
+        <h2 id="workshops-title">סדנאות לצוותים</h2>
+        <ul class="cards">
+          <li class="card">
+            <h3>יסודות ה-AI לצוות</h3>
+            <p>איך מנסחים בקשה טובה, איך בודקים את התשובה, ואיך שומרים על מידע רגיש. מתאים גם למי שעוד לא התחילו.</p>
+            <p class="price"><bdi>$900</bdi> לסדנה</p>
+          </li>
+          <li class="card">
+            <h3>תוכן ושיווק עם AI</h3>
+            <p>כותבים פוסטים, מיילים ומצגות בקול של המותג, ובונים תהליך עבודה שהצוות יכול לחזור עליו.</p>
+            <p class="price"><bdi>$1,400</bdi> לסדנה</p>
+          </li>
+          <li class="card">
+            <h3>אוטומציה של תהליכים</h3>
+            <p>בוחרים משימה שחוזרת על עצמה, מפרקים אותה לשלבים, ובונים יחד אוטומציה ראשונה שעובדת.</p>
+            <p class="price"><bdi>$1,900</bdi> לסדנה</p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- 3. טופס הזמנת סדנה. בשלב הבא: להוסיף לוגיקת שליחה ולהסיר את disabled ואת ההודעה -->
+    <section id="booking" class="booking" aria-labelledby="booking-title">
+      <div class="wrap split">
+        <div>
+          <h2 id="booking-title">הזמנת סדנה</h2>
+          <p class="lead" id="booking-note">ההזמנה דרך האתר תיפתח בקרוב.</p>
+        </div>
+        <form id="booking-form" aria-labelledby="booking-title" aria-describedby="booking-note">
+          <fieldset disabled>
+            <div class="field">
+              <label for="name">שם מלא</label>
+              <input id="name" name="name" type="text" autocomplete="name" required>
+            </div>
+            <div class="field">
+              <label for="organization">ארגון</label>
+              <input id="organization" name="organization" type="text" autocomplete="organization" required>
+            </div>
+            <div class="field">
+              <label for="email">אימייל</label>
+              <input id="email" name="email" type="email" autocomplete="email" dir="ltr" required>
+            </div>
+            <div class="field">
+              <label for="workshop">סדנה</label>
+              <select id="workshop" name="workshop" required>
+                <option value="">בחירת סדנה</option>
+                <option value="basics">יסודות ה-AI לצוות</option>
+                <option value="content">תוכן ושיווק עם AI</option>
+                <option value="automation">אוטומציה של תהליכים</option>
+              </select>
+            </div>
+            <button type="submit">שליחת הזמנה</button>
+          </fieldset>
+        </form>
+      </div>
+    </section>
+
+    <!-- 4. רכיב נתונים חי. בשלב הבא: להחליף את תוכן live-data -->
+    <section id="live" aria-labelledby="live-title">
+      <div class="wrap">
+        <h2 id="live-title">נתונים בזמן אמת</h2>
+        <div id="live-data" class="live-slot" aria-live="polite">
+          <p>הנתונים יוצגו כאן בקרוב.</p>
+        </div>
+      </div>
+    </section>
+
+  </main>
+</body>
+</html>
