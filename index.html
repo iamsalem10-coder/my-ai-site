@@ -6,6 +6,8 @@
   <title>ענבר AI: סדנאות AI לארגונים</title>
   <meta name="description" content="סדנאות AI מעשיות לצוותים בארגונים. לומדים על המשימות האמיתיות של הצוות ויוצאים עם כלים לעבודה היומיומית.">
   <meta name="theme-color" content="#ffb31a">
+  <link rel="icon" href="favicon.ico" sizes="32x32">
+  <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;500;700&display=swap">
@@ -18,6 +20,7 @@
       --field-line: #6f8580;
       --tint: #eef3f1;
       --white: #fff;
+      --error: #a3261b;
       --radius: 14px;
     }
 
@@ -93,7 +96,7 @@
     fieldset { display: grid; gap: 1.1rem; min-width: 0; margin: 0; padding: 0; border: 0; }
     .field { display: grid; gap: .35rem; }
     .field label { font-weight: 500; }
-    input, select {
+    input, select, textarea {
       width: 100%;
       min-height: 3rem;
       padding: .6rem .9rem;
@@ -102,8 +105,11 @@
       background: var(--white);
       color: var(--ink);
       font: inherit;
-      opacity: 1;
     }
+    textarea { min-height: 7rem; resize: vertical; }
+    [aria-invalid="true"] { border: 2px solid var(--error); }
+    .error { color: var(--error); font-size: .95rem; }
+    .error:empty, .status:empty { display: none; }
     form button {
       min-height: 3.1rem;
       border: 0;
@@ -114,8 +120,31 @@
       font-weight: 500;
       cursor: pointer;
     }
-    fieldset:disabled :is(input, select, button) { cursor: not-allowed; }
-    fieldset:disabled button { background: var(--line); color: var(--muted); }
+    form button:hover { background: #20483f; }
+    .status { margin-top: 1rem; font-weight: 500; }
+
+    .saved { margin-top: 2.5rem; }
+    .saved-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem; }
+    .saved h3 { font-size: 1.35rem; }
+    .saved-head button {
+      min-height: 2.75rem;
+      padding: .4rem 1.1rem;
+      border: 1px solid var(--field-line);
+      border-radius: 10px;
+      background: transparent;
+      color: var(--ink);
+      font: inherit;
+      cursor: pointer;
+    }
+    .saved-head button:hover { background: var(--white); }
+    #saved-empty { margin-top: .75rem; color: var(--muted); }
+    #saved-list { display: grid; gap: .75rem; margin: 1rem 0 0; padding: 0; list-style: none; }
+    #saved-list p { text-align: right; }
+    #saved-list li { padding: 1rem 1.25rem; border-radius: 10px; background: var(--white); overflow-wrap: anywhere; }
+    #saved-list .title { font-weight: 700; }
+    #saved-list .meta { color: var(--muted); font-size: .95rem; }
+    #saved-list .details { margin-top: .5rem; white-space: pre-line; }
+    [hidden] { display: none !important; }
 
     /* 4. נתונים חיים */
     .live-slot {
@@ -176,39 +205,60 @@
       </div>
     </section>
 
-    <!-- 3. טופס הזמנת סדנה. בשלב הבא: להוסיף לוגיקת שליחה ולהסיר את disabled ואת ההודעה -->
+    <!-- 3. טופס הזמנת סדנה. הפניות נשמרות ב-localStorage של הדפדפן בלבד -->
     <section id="booking" class="booking" aria-labelledby="booking-title">
       <div class="wrap split">
         <div>
           <h2 id="booking-title">הזמנת סדנה</h2>
-          <p class="lead" id="booking-note">ההזמנה דרך האתר תיפתח בקרוב.</p>
+          <p class="lead" id="booking-note">ממלאים את כל השדות ולוחצים על שליחה. הפניות נשמרות בדפדפן הזה בלבד.</p>
         </div>
-        <form id="booking-form" aria-labelledby="booking-title" aria-describedby="booking-note">
-          <fieldset disabled>
+        <div>
+        <form id="booking-form" aria-labelledby="booking-title" aria-describedby="booking-note" novalidate>
+          <fieldset>
             <div class="field">
               <label for="name">שם מלא</label>
-              <input id="name" name="name" type="text" autocomplete="name" required>
+              <input id="name" name="name" type="text" autocomplete="name" required aria-describedby="name-error">
+              <span class="error" id="name-error"></span>
             </div>
             <div class="field">
               <label for="organization">ארגון</label>
-              <input id="organization" name="organization" type="text" autocomplete="organization" required>
+              <input id="organization" name="organization" type="text" autocomplete="organization" required aria-describedby="organization-error">
+              <span class="error" id="organization-error"></span>
             </div>
             <div class="field">
               <label for="email">אימייל</label>
-              <input id="email" name="email" type="email" autocomplete="email" dir="ltr" required>
+              <input id="email" name="email" type="email" autocomplete="email" dir="ltr" required aria-describedby="email-error">
+              <span class="error" id="email-error"></span>
             </div>
             <div class="field">
               <label for="workshop">סדנה</label>
-              <select id="workshop" name="workshop" required>
+              <select id="workshop" name="workshop" required aria-describedby="workshop-error">
                 <option value="">בחירת סדנה</option>
                 <option value="basics">יסודות ה-AI לצוות</option>
                 <option value="content">תוכן ושיווק עם AI</option>
                 <option value="automation">אוטומציה של תהליכים</option>
               </select>
+              <span class="error" id="workshop-error"></span>
+            </div>
+            <div class="field">
+              <label for="details">פירוט קצר</label>
+              <textarea id="details" name="details" rows="4" maxlength="500" required aria-describedby="details-error"></textarea>
+              <span class="error" id="details-error"></span>
             </div>
             <button type="submit">שליחת הזמנה</button>
           </fieldset>
         </form>
+        <p class="status" id="booking-status" role="status"></p>
+
+        <div class="saved">
+          <div class="saved-head">
+            <h3>פניות שנשמרו</h3>
+            <button type="button" id="clear-saved" hidden>ניקוי הרשימה</button>
+          </div>
+          <p id="saved-empty">עדיין אין פניות שמורות.</p>
+          <ul id="saved-list"></ul>
+        </div>
+        </div>
       </div>
     </section>
 
@@ -223,5 +273,111 @@
     </section>
 
   </main>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'inbar-ai-bookings';
+      const FIELDS = ['name', 'organization', 'email', 'workshop', 'details'];
+      const $ = (id) => document.getElementById(id);
+      const form = $('booking-form');
+      const status = $('booking-status');
+
+      function load() {
+        try {
+          const data = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          return Array.isArray(data) ? data.filter((x) => x && typeof x === 'object') : [];
+        } catch {
+          return [];
+        }
+      }
+
+      function errorFor(id) {
+        const field = $(id);
+        if (!field.value.trim()) return id === 'workshop' ? 'צריך לבחור סדנה.' : 'צריך למלא את השדה הזה.';
+        if (!field.checkValidity()) return 'כתובת האימייל לא תקינה. לדוגמה: name@example.com';
+        return '';
+      }
+
+      function showError(id, message) {
+        $(id + '-error').textContent = message;
+        if (message) $(id).setAttribute('aria-invalid', 'true');
+        else $(id).removeAttribute('aria-invalid');
+      }
+
+      // textContent בלבד, כדי שטקסט שהוקלד בטופס לא ירוץ כ-HTML
+      function line(className, text) {
+        const p = document.createElement('p');
+        p.className = className;
+        p.dir = 'auto';
+        p.textContent = text;
+        return p;
+      }
+
+      function render() {
+        const items = load();
+        $('saved-list').replaceChildren(...items.map((item) => {
+          const li = document.createElement('li');
+          const date = new Date(item.createdAt);
+          li.append(
+            line('title', `${item.name}, ${item.organization}`),
+            line('meta', item.workshop),
+            line('meta', item.email),
+            line('details', item.details),
+            line('meta', isNaN(date) ? '' : date.toLocaleString('he-IL', { dateStyle: 'short', timeStyle: 'short' }))
+          );
+          return li;
+        }));
+        $('saved-empty').hidden = items.length > 0;
+        $('clear-saved').hidden = items.length === 0;
+      }
+
+      form.addEventListener('submit', (event) => {
+        event.preventDefault();
+        status.textContent = '';
+        const invalid = FIELDS.filter((id) => {
+          const message = errorFor(id);
+          showError(id, message);
+          return message;
+        });
+        if (invalid.length) {
+          $(invalid[0]).focus();
+          return;
+        }
+
+        const item = { createdAt: new Date().toISOString() };
+        for (const id of FIELDS) item[id] = $(id).value.trim();
+        item.workshop = $('workshop').selectedOptions[0].textContent;
+
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify([item, ...load()]));
+        } catch {
+          status.textContent = 'הפנייה לא נשמרה, כי הדפדפן חוסם שמירה או שהאחסון מלא. הפרטים נשארו בטופס.';
+          return;
+        }
+        form.reset();
+        render();
+        status.textContent = 'הפנייה נשמרה ומופיעה ברשימה.';
+      });
+
+      form.addEventListener('input', (event) => {
+        if (event.target.hasAttribute('aria-invalid')) showError(event.target.id, errorFor(event.target.id));
+      });
+
+      $('clear-saved').addEventListener('click', () => {
+        if (!confirm('למחוק את כל הפניות השמורות? אי אפשר לשחזר אותן.')) return;
+        try {
+          localStorage.removeItem(STORAGE_KEY);
+          status.textContent = 'הרשימה נוקתה.';
+        } catch {
+          status.textContent = 'לא הצלחנו לנקות את הרשימה.';
+        }
+        render();
+      });
+
+      // עדכון כשהרשימה משתנה בלשונית אחרת
+      window.addEventListener('storage', render);
+      render();
+    })();
+  </script>
 </body>
 </html>
