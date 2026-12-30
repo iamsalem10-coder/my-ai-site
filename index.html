@@ -147,17 +147,21 @@
     [hidden] { display: none !important; }
 
     /* 4. נתונים חיים */
-    .live-slot {
-      display: grid;
-      place-items: center;
-      min-height: 13rem;
-      margin-top: 2.25rem;
-      padding: 1.5rem;
-      border: 2px dashed var(--line);
-      border-radius: var(--radius);
-      color: var(--muted);
-      text-align: center;
-    }
+    .live { max-width: 42rem; margin-top: 2rem; }
+    .live-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; }
+    .rate { font-size: 1.35rem; font-weight: 700; }
+    .live-head .button { margin: 0; padding: .6rem 1.5rem; border: 0; font: inherit; font-weight: 500; cursor: pointer; }
+    .live-head .button[aria-disabled="true"] { background: var(--line); color: var(--muted); cursor: progress; }
+    .live-status { min-height: 1.65em; margin-top: .75rem; color: var(--muted); }
+    .live-status.is-error { color: var(--error); font-weight: 500; }
+    .live table { width: 100%; margin-top: 1rem; border-collapse: collapse; }
+    .live th, .live td { padding: .85rem .5rem; border-bottom: 1px solid var(--line); text-align: start; }
+    .live thead th { color: var(--muted); font-weight: 500; }
+    .live tbody th { font-weight: 500; }
+    .live td { font-variant-numeric: tabular-nums; white-space: nowrap; }
+    .live td:last-child { font-weight: 700; }
+    .source { margin-top: 1rem; color: var(--muted); font-size: .95rem; }
+    .source a { color: inherit; }
 
     @media (min-width: 52rem) {
       .cards { grid-template-columns: repeat(3, 1fr); }
@@ -189,17 +193,17 @@
           <li class="card">
             <h3>יסודות ה-AI לצוות</h3>
             <p>איך מנסחים בקשה טובה, איך בודקים את התשובה, ואיך שומרים על מידע רגיש. מתאים גם למי שעוד לא התחילו.</p>
-            <p class="price"><bdi>$900</bdi> לסדנה</p>
+            <p class="price"><bdi data-usd="900">$900</bdi> לסדנה</p>
           </li>
           <li class="card">
             <h3>תוכן ושיווק עם AI</h3>
             <p>כותבים פוסטים, מיילים ומצגות בקול של המותג, ובונים תהליך עבודה שהצוות יכול לחזור עליו.</p>
-            <p class="price"><bdi>$1,400</bdi> לסדנה</p>
+            <p class="price"><bdi data-usd="1400">$1,400</bdi> לסדנה</p>
           </li>
           <li class="card">
             <h3>אוטומציה של תהליכים</h3>
             <p>בוחרים משימה שחוזרת על עצמה, מפרקים אותה לשלבים, ובונים יחד אוטומציה ראשונה שעובדת.</p>
-            <p class="price"><bdi>$1,900</bdi> לסדנה</p>
+            <p class="price"><bdi data-usd="1900">$1,900</bdi> לסדנה</p>
           </li>
         </ul>
       </div>
@@ -262,12 +266,24 @@
       </div>
     </section>
 
-    <!-- 4. רכיב נתונים חי. בשלב הבא: להחליף את תוכן live-data -->
+    <!-- 4. רכיב נתונים חי: שער הדולר ומחירי הסדנאות בשקלים -->
     <section id="live" aria-labelledby="live-title">
       <div class="wrap">
         <h2 id="live-title">נתונים בזמן אמת</h2>
-        <div id="live-data" class="live-slot" aria-live="polite">
-          <p>הנתונים יוצגו כאן בקרוב.</p>
+        <p class="lead">מחירי הסדנאות בשקלים, לפי שער הדולר העדכני. המחיר בשקלים הוא להמחשה.</p>
+        <div id="live-data" class="live">
+          <div class="live-head">
+            <p class="rate" id="rate">שער הדולר</p>
+            <button type="button" class="button" id="refresh-rate">רענון השער</button>
+          </div>
+          <p class="live-status" id="rate-status" role="status"></p>
+          <table>
+            <thead>
+              <tr><th scope="col">סדנה</th><th scope="col">בדולר</th><th scope="col">בשקלים</th></tr>
+            </thead>
+            <tbody id="rate-rows"></tbody>
+          </table>
+          <p class="source">מקור: <a href="https://www.exchangerate-api.com" target="_blank" rel="noopener"><bdi>Rates By Exchange Rate API</bdi></a></p>
         </div>
       </div>
     </section>
@@ -377,6 +393,76 @@
       // עדכון כשהרשימה משתנה בלשונית אחרת
       window.addEventListener('storage', render);
       render();
+    })();
+
+    // שער הדולר. המחירים נקראים מהכרטיסים (data-usd), כך שמעדכנים אותם במקום אחד
+    (() => {
+      const API_URL = 'https://open.er-api.com/v6/latest/USD';
+      const TIMEOUT_MS = 10000;
+      const $ = (id) => document.getElementById(id);
+      const button = $('refresh-rate');
+      const status = $('rate-status');
+      const ils = new Intl.NumberFormat('en-US', { maximumFractionDigits: 0 });
+      let loading = false;
+      let hasRate = false;
+
+      const rows = [...document.querySelectorAll('.card')].map((card) => {
+        const price = card.querySelector('[data-usd]');
+        const tr = document.createElement('tr');
+        const name = document.createElement('th');
+        name.scope = 'row';
+        name.textContent = card.querySelector('h3').textContent;
+        const [usdCell, ilsCell] = [price.textContent, '—'].map((text) => {
+          const td = document.createElement('td');
+          const bdi = document.createElement('bdi');
+          bdi.textContent = text;
+          td.append(bdi);
+          tr.append(td);
+          return bdi;
+        });
+        tr.prepend(name);
+        $('rate-rows').append(tr);
+        return { usd: Number(price.dataset.usd), ilsCell };
+      });
+
+      function setStatus(text, isError = false) {
+        status.textContent = text;
+        status.classList.toggle('is-error', isError);
+      }
+
+      async function refresh() {
+        if (loading) return;
+        loading = true;
+        button.setAttribute('aria-disabled', 'true');
+        setStatus('טוען...');
+        const controller = new AbortController();
+        const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+        try {
+          const response = await fetch(API_URL, { signal: controller.signal });
+          if (!response.ok) throw new Error(`HTTP ${response.status}`);
+          const data = await response.json();
+          const rate = data?.rates?.ILS;
+          if (data.result !== 'success' || !Number.isFinite(rate) || rate <= 0) throw new Error('Invalid rate data');
+
+          $('rate').textContent = `דולר אחד = ${rate.toFixed(3)} ש"ח`;
+          for (const row of rows) row.ilsCell.textContent = `₪${ils.format(row.usd * rate)}`;
+          hasRate = true;
+          const updated = new Date(data.time_last_update_unix * 1000);
+          setStatus(isNaN(updated) ? 'השער נטען.' : `השער פורסם ב-${updated.toLocaleDateString('he-IL')}. המקור מתעדכן פעם ביום.`);
+        } catch (error) {
+          console.warn('טעינת שער הדולר נכשלה:', error);
+          setStatus('לא הצלחנו לטעון את שער הדולר. ' +
+            (hasRate ? 'מוצג השער האחרון שנטען. ' : '') +
+            'כדאי לבדוק את החיבור לאינטרנט וללחוץ על "רענון השער".', true);
+        } finally {
+          clearTimeout(timer);
+          loading = false;
+          button.removeAttribute('aria-disabled');
+        }
+      }
+
+      button.addEventListener('click', refresh);
+      refresh();
     })();
   </script>
 </body>
